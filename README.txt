@@ -1,9 +1,17 @@
-WACHBUCH – iPhone Offline-Web-App
+WACHBUCH MÜNCHEN – iPhone Offline-Web-App
+Update: Standardwerte und Zusatzpositionen
 
-Dateien:
-- index.html: Wachbuch-Anwendung
-- manifest.json: Installationsinformationen
-- sw.js: Offline-Cache (Service Worker)
-- icon-192.png / icon-512.png: App-Symbole
+Änderungen:
+- Neue Einträge starten standardmäßig mit Verkehrsmittel „Eigenes Auto“.
+- Arbeitsweg startet standardmäßig mit „Hin- und Rückfahrt“.
+- Wache FW 1 bleibt vorausgewählt.
+- Wandern bleibt als Zusatzposition auswählbar.
+- Wiesn (NEF Oktoberfest) ist nur bei Hauptposition NEF auswählbar.
+- Bestehende Einträge werden beim Update nicht verändert.
 
-Die persönlichen Einträge werden im Browser-Speicher des jeweiligen Geräts abgelegt. Sie werden nicht in dieses GitHub-Repository hochgeladen. Vor dem produktiven Einsatz unbedingt Backup-Erstellung und Wiederherstellung testen.
+Installation:
+Alle Dateien im Hauptverzeichnis des GitHub-Repositorys ersetzen und committen.
+Danach App vollständig schließen und erneut öffnen. Bei Bedarf Safari-Seite neu laden.
+
+WICHTIG:
+Vor dem Update ein vollständiges Backup erstellen. Dieses Update enthält keine persönlichen Wachbuchdaten.
