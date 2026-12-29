@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17191d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Wachbuch"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Wachbuch München</title>
+<style>
+:root{--bg:#111317;--panel:#1b1e24;--panel2:#242831;--red:#d83b43;--text:#f4f5f7;--muted:#a8adb8;--line:#343944;--paper:#f4f5f7;--ink:#20232a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(18px,calc((100vw - 1100px)/2));background:linear-gradient(120deg,#20242b,#15171b);border-bottom:3px solid var(--red)}
+.kicker{color:#ff858a;text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700}h1{margin:5px 0;font-size:26px}header p{margin:0;color:#b9bec8;font-size:13px}
+main{max-width:1100px;margin:auto;padding:18px}.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 18px}.tab{border:1px solid var(--line);background:var(--panel);color:#cdd1d8;padding:10px 14px;border-radius:10px;white-space:nowrap;cursor:pointer}.tab.active{background:var(--red);border-color:var(--red);color:white}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:15px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--panel2);border-radius:12px;padding:14px}.stat strong{font-size:25px;display:block}.stat span{color:var(--muted);font-size:12px}
+h2{font-size:18px;margin:0 0 13px}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button,.btn{border:0;border-radius:9px;background:var(--red);color:white;padding:10px 14px;font-weight:650;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{background:#713238}
+label{display:block;color:#444;font-size:12px;font-weight:700;margin-bottom:5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d5d8de;border-radius:9px;background:white;color:#20232a;font:inherit}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.paper{background:var(--paper);color:var(--ink);border-radius:14px;padding:17px}.paper h2{color:var(--ink)}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow,.day{padding:8px 2px;text-align:center}.dow{color:var(--muted);font-size:11px}.day{min-height:62px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px}.day small{display:block;font-size:9px;line-height:1.2;margin-top:5px;overflow:hidden}.day.today{outline:2px solid white}.day.duty{border-color:#e35a60}.day.absence{background:#3a3031}.day .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e35a60;margin-top:3px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}
+.entry{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.tag{font-size:11px;background:#303640;border-radius:20px;padding:4px 8px;color:#e3e6eb;display:inline-block;margin:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.notice{background:#342c22;border:1px solid #6b5737;color:#f5d9a8;padding:12px;border-radius:10px;font-size:13px}
+.hidden{display:none!important}.small{font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:650px){main{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.day{min-height:54px}.panel{padding:13px}}
+</style></head><body>
+<header><div class="kicker">Feuerwehr · Persönliches Wachbuch</div><h1>Wachbuch München</h1><p>Schichtkalender · Dienstpositionen · Urlaub · Auswertung</p></header>
+<main><nav class="tabs" id="tabs">
+<button class="tab active" data-tab="home">Übersicht</button><button class="tab" data-tab="calendar">Kalender</button><button class="tab" data-tab="add">Eintragen</button><button class="tab" data-tab="log">Wachbuch</button><button class="tab" data-tab="stats">Statistik</button><button class="tab" data-tab="settings">Daten & Export</button></nav>
+<section id="home">
+<div class="grid">
+<div class="stat"><strong id="nextDuty">–</strong><span>Nächster regulärer Dienst</span></div>
+<div class="stat"><strong id="yearDuties">–</strong><span>Diensteinträge 2027</span></div>
+<div class="stat"><strong id="yearLeave">–</strong><span>Urlaubs-/Abwesenheitstage 2027</span></div>
+<div class="stat"><strong>FW 1</strong><span>Stammwache</span></div></div>
+<div class="panel" style="margin-top:15px">
+<div class="calendar-head"><button class="secondary" onclick="moveHomeMonth(-1)">‹</button><h2 id="homeMonthTitle">Monatsübersicht</h2><button class="secondary" onclick="moveHomeMonth(1)">›</button></div>
+<div class="calendar" id="homeCalendar"></div>
+<div class="legend"><span>🔴 Regulärer Dienst</span><span>🟠 Eingetragener Urlaub/Sondertag</span><span>○ Frei</span></div>
+<div style="margin-top:14px"><h2 style="font-size:15px">Die nächsten Dienste</h2><div id="upcomingDuties"></div></div>
+<div style="margin-top:12px"><h2 style="font-size:15px">Urlaub & Abwesenheiten im Monat</h2><div id="monthAbsences"></div></div>
+</div>
+<div class="panel"><div class="row between"><h2>Zuletzt erfasste Einträge</h2><button class="secondary" onclick="showTab('log')">Alle anzeigen</button></div><div id="recent"></div></div>
+<div class="notice">Dies ist eine lokale Testversion. Deine Daten werden in diesem Browser gespeichert. Cloud-Synchronisierung und der geschützte Lesezugang sind noch nicht eingerichtet.</div>
+</section>
+<section id="calendar" class="hidden"><div class="panel"><div class="calendar-head"><button class="secondary" onclick="moveMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="secondary" onclick="moveMonth(1)">›</button></div><div id="calendarGrid" class="calendar"></div><div class="legend"><span>🔴 Regulärer Dienst</span><span>🟠 Eingetragener Sondertag</span><span>○ Frei laut Rhythmus</span></div></div></section>
+<section id="add" class="hidden"><div class="paper"><h2 id="formTitle">Neuen Eintrag erfassen</h2><form id="entryForm"><input type="hidden" id="editIndex"><div class="formgrid">
+<div class="field"><label>Datum</label><input id="date" type="date" required></div>
+<div class="field"><label>Eintragstyp</label><select id="category"><option>Dienst</option><option>Urlaub</option><option>Brandsicherheitswache</option><option>Fortbildung</option><option>AZV</option><option>Zwangsurlaub</option><option>Krank</option><option>Sperrtag</option><option>Freizeitausgleich</option><option>Sonstiges</option></select></div>
+<div class="field" id="mainField"><label>Hauptposition</label><select id="main"><option value="">Bitte auswählen</option><option>1.1</option><option>1.2</option><option>1.3</option><option>1.4</option><option>2.1</option><option>2.2</option><option>2.3</option><option>2.4</option><option>RTW</option><option>NAW</option><option>NND</option><option>NEF</option><option>KLAF</option><option>NS</option><option>Alarmabwickler</option><option>KvD</option></select></div>
+<div class="field" id="extraField"><label>Zusatzpositionen (mehrere möglich)</label><select id="extras" multiple size="4"><option>OD</option><option>Wandern</option><option>Wiesn (NEF Oktoberfest)</option></select></div>
+<div class="field"><label>Wache</label><select id="station"><option>FW 1</option><option>FW 2</option><option>FW 3</option><option>FW 4</option><option>FW 5</option><option>FW 6</option><option>FW 7</option><option>FW 8</option><option>FW 9</option><option>FW 10</option></select></div>
+<div class="field"><label>Verkehrsmittel</label><select id="transport"><option value="">Nicht angegeben</option><option>Eigenes Auto</option><option>ÖPNV</option><option>Fahrrad</option><option>Zu Fuß / Sonstiges</option></select></div>
+<div class="field"><label>Tatsächlich gefahrene Kilometer</label><input id="km" type="number" min="0" step="0.1" placeholder="Optional"></div>
+<div class="field"><label>Arbeitsweg an diesem Tag</label><select id="commuteLegs"><option value="0">Nicht erfasst / kein Arbeitsweg</option><option value="1">Einfache Fahrt</option><option value="2">Hin- und Rückfahrt</option></select></div>
+<div class="field"><label>Entfernung einfache Strecke (laut Wachenverwaltung)</label><input id="commuteOneWay" type="number" min="0" step="0.1" placeholder="Wird aus Wache übernommen" readonly></div>
+<div class="field full"><label>Berechnete Arbeitsweg-Kilometer</label><input id="commuteKm" type="number" readonly placeholder="Automatische Berechnung"></div>
+<div class="field full"><label>Bemerkungen</label><textarea id="notes" rows="2" placeholder="Optional"></textarea></div></div><div class="actions" style="margin-top:14px"><button type="submit">Eintrag speichern</button><button type="button" class="secondary" onclick="resetForm()">Zurücksetzen</button></div></form></div></section>
+<section id="log" class="hidden"><div class="panel"><div class="row between"><h2>Chronologisches Wachbuch</h2><select id="filterYear" style="width:auto" onchange="renderLog()"><option value="all">Alle Jahre</option><option>2025</option><option>2026</option><option>2027</option></select></div><div id="logList"></div></div></section>
+<section id="stats" class="hidden"><div class="panel"><h2>Jahresstatistik</h2><select id="statsYear" style="max-width:180px" onchange="renderStats()"><option>2025</option><option>2026</option><option selected>2027</option></select><div id="statsBody" style="margin-top:14px"></div></div></section>
+<section id="settings" class="hidden"><div class="panel"><h2>Wachen & einfache Entfernung</h2><p class="muted small">Trage hier später die einfache Entfernung von deinem Wohnort zu jeder Wache ein. Die Angaben sind änderbar und werden mit Gültigkeitsdatum gespeichert.</p><div id="stationDistanceSettings"></div><div class="actions" style="margin-top:12px"><button onclick="saveStationDistances()">Entfernungen speichern</button></div><p class="small muted">Die Entfernung für die einfache Strecke wird getrennt von den tatsächlich gefahrenen Kilometern gespeichert. Die App dokumentiert Wege und Entfernungen; ob und wie diese steuerlich angesetzt werden können, hängt von deiner persönlichen steuerlichen Situation ab.</p></div>
+<div class="panel"><h2>Daten & Export</h2><p class="muted small">Deine Einträge und Wachen-Entfernungen bleiben auf diesem Gerät. Erstelle regelmäßig eine vollständige Sicherungsdatei und speichere sie zusätzlich in der Dateien-App oder an einem zweiten sicheren Ort.</p><div class="actions"><button onclick="exportCSV()">CSV exportieren</button><button class="secondary" onclick="downloadBackup()">Vollständiges Backup erstellen</button><label class="btn secondary" style="display:inline-block">Backup wiederherstellen<input type="file" id="backupFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></label></div><p class="small muted" id="dataCount"></p><p class="small muted" id="storageStatus" role="status">Speicherstatus wird geprüft …</p></div><div class="notice">Privates Offline-Wachbuch: keine Cloud, kein Benutzerkonto und keine laufenden Gebühren. Wichtig: Browserdaten können bei Gerätewechsel oder Löschen der Websitedaten verloren gehen. Deshalb regelmäßig ein Backup erstellen und außerhalb des iPhones sichern.</div></section>
+</main>
+<script>
+const initial=[];
+const KEY='wachbuch_muenchen_v2';
+const DIST_KEY='wachbuch_station_distances_v1';
+let storageProblem='';
+function readStored(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch(err){storageProblem='Vorhandene Browserdaten konnten nicht gelesen werden. Bitte vor weiteren Änderungen ein Backup prüfen oder wiederherstellen.';return fallback}}
+let entries=readStored(KEY,initial);
+let stationDistances=readStored(DIST_KEY,{});
+if(!Array.isArray(entries)) { entries=initial; storageProblem='Die gespeicherten Wachbuchdaten haben ein ungültiges Format. Bitte erst ein gültiges Backup wiederherstellen.'; }
+if(!stationDistances||typeof stationDistances!=='object'||Array.isArray(stationDistances)) { stationDistances={}; storageProblem='Die gespeicherten Wachen-Entfernungen haben ein ungültiges Format.'; }
+let viewDate=new Date(2027,0,1);
+const anchor=Date.UTC(2026,11,28);
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(entries));storageProblem='';renderAll();return true}catch(err){storageProblem='Speichern fehlgeschlagen (möglicherweise ist der Gerätespeicher voll oder blockiert). Bitte sofort ein Backup erstellen/exportieren und keine weiteren Änderungen vornehmen.';renderStorageStatus();alert(storageProblem);return false}}
+function renderStorageStatus(){const el=$('storageStatus');if(!el)return;el.textContent=storageProblem||'Lokaler Speicher verfügbar · Änderungen werden auf diesem Gerät gespeichert. Bitte regelmäßig ein Backup erstellen.';el.style.color=storageProblem?'#ff9b9b':''}
+function parseDate(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function cycleDay(s){let d=parseDate(s),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-anchor)/86400000);return ((n%9)+9)%9+1}
+function isDuty(s){return [1,3,5].includes(cycleDay(s))}
+function showTab(t){document.querySelectorAll('section').forEach(x=>x.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));renderAll()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function label(e){return e.category==='Dienst'?(e.main||'Dienst'):(e.absence||e.category)}
+let homeMonth=new Date(2027,0,1);
+function renderHome(){
+ let y=entries.filter(e=>e.date.startsWith('2027'));
+ let next=new Date(2027,0,1); while(!isDuty(iso(next))||next<new Date(2027,0,1)) next.setDate(next.getDate()+1);
+ $('nextDuty').textContent=next.getDate()+'.'+(next.getMonth()+1)+'.'+next.getFullYear();
+ $('yearDuties').textContent=y.filter(e=>e.category==='Dienst').length;
+ $('yearLeave').textContent=y.filter(e=>e.category!=='Dienst').length;
+ $('recent').innerHTML=entries.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(e=>`<div class="entry"><div><b>${fmt(e.date)}</b><div class="muted small">${esc(label(e))} ${e.station?'· '+esc(e.station):''}</div></div><span class="tag">${esc(e.category)}</span></div>`).join('')||'<p class="muted">Noch keine Einträge.</p>';
+ renderHomeMonth();
+}
+function moveHomeMonth(n){homeMonth.setMonth(homeMonth.getMonth()+n);renderHomeMonth()}
+function renderHomeMonth(){
+ const y=homeMonth.getFullYear(),m=homeMonth.getMonth();
+ $('homeMonthTitle').textContent=homeMonth.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+ let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<offset;i++)cells+='<div></div>';
+ for(let day=1;day<=days;day++){
+   let d=new Date(y,m,day),s=iso(d),es=entries.filter(e=>e.date===s),duty=isDuty(s);
+   let text=es.length?es.map(e=>label(e)).join(', '):(duty?'Dienst':'Frei');
+   cells+=`<button class="day ${duty?'duty':''} ${es.length?'absence':''}" onclick="selectDay('${s}')">${day}<small>${esc(text)}</small></button>`;
+ }
+ $('homeCalendar').innerHTML=cells;
+ let upcoming=[];
+ let cursor=new Date(Math.max(Date.now(),Date.UTC(2027,0,1)));
+ // Keep the planned shift pattern visible from the app's start date.
+ if(cursor<new Date(2027,0,1))cursor=new Date(2027,0,1);
+ for(let i=0;i<90&&upcoming.length<5;i++){let s=iso(cursor);if(isDuty(s))upcoming.push(s);cursor.setDate(cursor.getDate()+1)}
+ $('upcomingDuties').innerHTML=upcoming.map(s=>`<div class="entry"><b>${fmt(s)}</b><span class="muted small">Regulärer Dienst</span></div>`).join('')||'<p class="muted small">Keine kommenden Dienste im Zeitraum.</p>';
+ let monthPrefix=y+'-'+String(m+1).padStart(2,'0');
+ let abs=entries.filter(e=>e.date.startsWith(monthPrefix)&&e.category!=='Dienst');
+ $('monthAbsences').innerHTML=abs.length?abs.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="entry"><div><b>${fmt(e.date)}</b><div class="muted small">${esc(e.absence||e.category)}</div></div><span class="tag">${esc(e.category)}</span></div>`).join(''):'<p class="muted small">Für diesen Monat sind keine Urlaubs- oder Abwesenheitstage eingetragen.</p>';
+}
+function fmt(s){let d=parseDate(s);return d.toLocaleDateString('de-DE')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCalendar(){
+ let y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthTitle').textContent=viewDate.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+ let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<offset;i++)cells+='<div></div>';
+ for(let day=1;day<=days;day++){let d=new Date(y,m,day),s=iso(d),es=entries.filter(e=>e.date===s),duty=isDuty(s);let txt=es.length?es.map(e=>label(e)).join(', '):(duty?'Dienst':'Frei');cells+=`<button class="day ${duty?'duty':''} ${es.length?'absence':''}" onclick="selectDay('${s}')">${day}<small>${esc(txt)}</small></button>`}
+ $('calendarGrid').innerHTML=cells;
+}
+function moveMonth(n){viewDate.setMonth(viewDate.getMonth()+n);renderCalendar()}
+function selectDay(s){$('date').value=s;showTab('add')}
+function distanceForStation(station,date){
+ let list=stationDistances[station]||[];
+ let valid=list.filter(x=>!x.from||x.from<=date).sort((a,b)=>(b.from||'').localeCompare(a.from||''));
+ return valid.length?Number(valid[0].km)||0:0;
+}
+function updateCommutePreview(){
+ let station=$('station').value,date=$('date').value||'2027-01-01';
+ let one=distanceForStation(station,date);
+ $('commuteOneWay').value=one?one.toFixed(1):'';
+ let legs=Number($('commuteLegs').value||0);
+ $('commuteKm').value=one&&legs?(one*legs).toFixed(1):'';
+}
+function renderStationDistanceSettings(){
+ let stations=Array.from({length:10},(_,i)=>'FW '+(i+1));
+ $('stationDistanceSettings').innerHTML=stations.map(st=>{
+   let latest=(stationDistances[st]||[]).slice().sort((a,b)=>(b.from||'').localeCompare(a.from||''))[0]||{};
+   return `<div class="entry" style="align-items:end"><div style="flex:1"><b>${st}${st==='FW 1'?' · Stammwache':''}</b><div class="formgrid" style="margin-top:7px"><div><label>Einfache Entfernung (km)</label><input type="number" min="0" step="0.1" id="dist_${st.replace(' ','_')}" value="${latest.km??''}" placeholder="z. B. 8,5"></div><div><label>Gültig ab</label><input type="date" id="from_${st.replace(' ','_')}" value="${latest.from||'2027-01-01'}"></div></div></div></div>`;
+ }).join('');
+}
+function saveStationDistances(){
+ for(let i=1;i<=10;i++){
+   let st='FW '+i,key=st.replace(' ','_'),km=$('dist_'+key).value,from=$('from_'+key).value;
+   if(km==='')continue;
+   if(!stationDistances[st])stationDistances[st]=[];
+   let existing=stationDistances[st].findIndex(x=>x.from===from);
+   let item={km:Number(km),from:from||'2027-01-01'};
+   if(existing>=0)stationDistances[st][existing]=item;else stationDistances[st].push(item);
+ }
+ try{localStorage.setItem(DIST_KEY,JSON.stringify(stationDistances));storageProblem='';updateCommutePreview();renderStorageStatus();alert('Wachenentfernungen gespeichert.')}catch(err){storageProblem='Speichern der Wachen-Entfernungen fehlgeschlagen. Bitte Backup prüfen.';renderStorageStatus();alert(storageProblem)}
+}
+function resetForm(){ $('entryForm').reset();$('date').value='2027-01-01';$('editIndex').value='';$('formTitle').textContent='Neuen Eintrag erfassen';$('station').value='FW 1';$('commuteLegs').value='0';toggleFields();updateCommutePreview()}
+function toggleFields(){let c=$('category').value;let duty=c==='Dienst';$('mainField').classList.toggle('hidden',!duty);$('extraField').classList.toggle('hidden',!duty)}
+$('category').onchange=toggleFields;
+$('station').onchange=updateCommutePreview;
+$('date').onchange=updateCommutePreview;
+$('commuteLegs').onchange=updateCommutePreview;
+$('entryForm').onsubmit=e=>{e.preventDefault();let idx=$('editIndex').value;let c=$('category').value;let obj={date:$('date').value,category:c,main:c==='Dienst' ? $('main').value:'',extras:c==='Dienst'?Array.from($('extras').selectedOptions).map(o=>o.value):[],absence:c==='Dienst'?'':c,station:$('station').value,transport:$('transport').value,km:$('km').value,commuteLegs:Number($('commuteLegs').value||0),commuteOneWay:distanceForStation($('station').value,$('date').value),commuteKm:distanceForStation($('station').value,$('date').value)*Number($('commuteLegs').value||0),notes:$('notes').value,historical:false};if(c==='Dienst'&&!obj.main){alert('Bitte eine Hauptposition auswählen.');return}if(idx!=='')entries[Number(idx)]=obj;else entries.push(obj);save();resetForm();showTab('log')};
+function editEntry(i){let e=entries[i];$('editIndex').value=i;$('date').value=e.date;$('category').value=e.category;$('main').value=e.main||'';$('station').value=e.station||'FW 1';$('transport').value=e.transport||'';$('km').value=e.km||'';$('commuteLegs').value=String(e.commuteLegs||0);$('notes').value=e.notes||'';updateCommutePreview();Array.from($('extras').options).forEach(o=>o.selected=(e.extras||[]).includes(o.value));$('formTitle').textContent='Eintrag bearbeiten';toggleFields();showTab('add')}
+function deleteEntry(i){if(confirm('Diesen Eintrag wirklich löschen?')){entries.splice(i,1);save()}}
+function renderLog(){let yr=$('filterYear').value;let arr=entries.map((e,i)=>({...e,i})).filter(e=>yr==='all'||e.date.startsWith(yr)).sort((a,b)=>b.date.localeCompare(a.date));$('logList').innerHTML=arr.map(e=>`<div class="entry"><div><b>${fmt(e.date)} · ${esc(label(e))}</b><div class="muted small">${esc(e.main||'')}${e.extras?.length?' · '+e.extras.map(esc).join(', '):''}${e.station?' · '+esc(e.station):''}${e.notes?' · '+esc(e.notes):''}</div><span class="tag">${esc(e.category)}</span>${e.historical?'<span class="tag">Importiert</span>':''}</div><div class="actions"><button class="secondary" onclick="editEntry(${e.i})">Ändern</button><button class="danger" onclick="deleteEntry(${e.i})">Löschen</button></div></div>`).join('')||'<p class="muted">Keine Einträge für diese Auswahl.</p>'}
+function renderStats(){let y=$('statsYear').value,a=entries.filter(e=>e.date.startsWith(y));let count=c=>a.filter(e=>e.category===c).length;let positions={};a.filter(e=>e.category==='Dienst').forEach(e=>positions[e.main||'Nicht zugeordnet']=(positions[e.main||'Nicht zugeordnet']||0)+1);let rows=Object.entries(positions).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('');let actualKm=a.reduce((s,e)=>s+(Number(e.km)||0),0),commuteKm=a.reduce((s,e)=>s+(Number(e.commuteKm)||0),0);$('statsBody').innerHTML=`<div class="grid"><div class="stat"><strong>${count('Dienst')}</strong><span>Dienst-Einträge</span></div><div class="stat"><strong>${count('Fortbildung')}</strong><span>Fortbildungen</span></div><div class="stat"><strong>${a.filter(e=>e.category!=='Dienst'&&e.category!=='Fortbildung').length}</strong><span>Abwesenheit/Sondertage</span></div><div class="stat"><strong>${actualKm.toFixed(1)}</strong><span>Tatsächlich gefahrene km</span></div><div class="stat"><strong>${commuteKm.toFixed(1)}</strong><span>Erfasste Arbeitsweg-km</span></div></div><p class="muted small">Arbeitsweg-Kilometer werden separat ausgewiesen und sind nicht automatisch eine steuerliche Berechnung.</p><h2 style="margin-top:18px">Hauptpositionen</h2><table><tr><th>Position</th><th>Anzahl</th></tr>${rows||'<tr><td colspan="2">Keine Positionen erfasst</td></tr>'}</table>`}
+function renderAll(){renderHome();renderCalendar();renderLog();renderStats();renderStationDistanceSettings();updateCommutePreview();$('dataCount').textContent=entries.length+' Einträge insgesamt · lokal gespeichert';renderStorageStatus()}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(){let cols=['date','category','main','extras','absence','station','transport','km','commuteLegs','commuteOneWay','commuteKm','notes','originalFunction','originalOther'];let csv=[cols.join(';'),...entries.map(e=>cols.map(c=>csvCell(Array.isArray(e[c])?e[c].join(', '):e[c])).join(';'))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='wachbuch-export.csv';a.click();URL.revokeObjectURL(a.href)}
+function downloadBackup(){
+ const payload={format:'wachbuch-backup',version:2,createdAt:new Date().toISOString(),app:'Wachbuch München',entries,stationDistances};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+ const now=new Date(),stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');a.download='Wachbuch_Backup_'+stamp+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function importBackup(ev){
+ const f=ev.target.files&&ev.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{
+  try{
+   const data=JSON.parse(r.result);
+   if(!data||Array.isArray(data)||data.format!=='wachbuch-backup'||![1,2].includes(data.version))throw new Error('Unbekanntes Backupformat');
+   const restoredEntries=data.entries;
+   const restoredDistances=data.stationDistances??{};
+   const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00'));
+   if(!Array.isArray(restoredEntries)||!restoredEntries.every(e=>e&&validDate(e.date)&&typeof e.category==='string'))throw new Error('Ungültige Eintragsdaten');
+   if(!restoredDistances||typeof restoredDistances!=='object'||Array.isArray(restoredDistances))throw new Error('Ungültige Wachen-Entfernungen');
+   if(!confirm('Das aktuelle Wachbuch und die Wachen-Entfernungen werden vollständig durch dieses Backup ersetzt. Vorher bei Bedarf ein Backup des aktuellen Standes erstellen. Fortfahren?'))return;
+   // Erst beide Speicherwerte schreiben; die laufenden Daten erst danach austauschen.
+   localStorage.setItem(DIST_KEY,JSON.stringify(restoredDistances));
+   localStorage.setItem(KEY,JSON.stringify(restoredEntries));
+   entries=restoredEntries;stationDistances=restoredDistances;storageProblem='';renderAll();alert('Backup erfolgreich wiederhergestellt. Einträge und Wachen-Entfernungen wurden übernommen.');
+  }catch(err){alert('Backup konnte nicht importiert werden. Bitte eine gültige Wachbuch-JSON-Sicherung auswählen.');}
+  finally{ev.target.value='';}
+ };r.readAsText(f);
+}
+$('date').value='2027-01-01';$('station').value='FW 1';renderAll();toggleFields();renderStorageStatus();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+</script></body></html>
